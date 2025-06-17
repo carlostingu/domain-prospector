@@ -140,7 +140,7 @@ export default function DomainProspector() {
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-4">
             <div>
               <Image
                 className="rounded-full"
