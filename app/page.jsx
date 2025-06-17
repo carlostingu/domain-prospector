@@ -1,7 +1,21 @@
 'use client';
 import { useState } from 'react';
-import axios from 'axios';
-import { FiSearch, FiDownload, FiGlobe, FiUser, FiMail, FiPhone, FiHome, FiMapPin, FiAlertCircle, FiLoader, FiUsers, FiDollarSign, FiCalendar } from 'react-icons/fi';
+import {
+  FiSearch,
+  FiDownload,
+  FiGlobe,
+  FiUser,
+  FiMail,
+  FiPhone,
+  FiHome,
+  FiMapPin,
+  FiAlertCircle,
+  FiLoader,
+  FiUsers,
+  FiDollarSign,
+  FiCalendar,
+  FiActivity
+} from 'react-icons/fi';
 import Image from 'next/image';
 
 export default function DomainProspector() {
@@ -31,9 +45,9 @@ export default function DomainProspector() {
       // Se for domínio brasileiro e tiver CNPJ, buscar dados do CNPJ
       if (domain.endsWith('.br') && whoisResult.ownerid) {
         try {
-          const cleanedCnpj = whoisResult.ownerid.replace(/[^\d]/g, '');
-          const cnpjResponse = await axios.get(`https://minhareceita.org/${cleanedCnpj}`);
-          setCnpjData(cnpjResponse.data);
+          const cnpjResponse = await fetch(`/api/cnpj?cnpj=${whoisResult.ownerid}`);
+          const cnpjResult = await cnpjResponse.json();
+          setCnpjData(cnpjResult);
         } catch (cnpjError) {
           console.log('Falha ao buscar CNPJ:', cnpjError);
         }
@@ -64,29 +78,40 @@ export default function DomainProspector() {
 
     // Adicionar dados CNPJ ao CSV
     if (cnpjData) {
-      csvContent += `CNPJ,Razão Social,${cnpjData.razao_social || 'N/A'}\n`;
-      csvContent += `CNPJ,Nome Fantasia,${cnpjData.nome_fantasia || 'N/A'}\n`;
-      csvContent += `CNPJ,CNPJ,${formatCnpj(cnpjData.cnpj) || 'N/A'}\n`;
-      csvContent += `CNPJ,Situação Cadastral,${cnpjData.descricao_situacao_cadastral || 'N/A'}\n`;
-      csvContent += `CNPJ,Endereço,${cnpjData.descricao_tipo_de_logradouro || ''} ${cnpjData.logradouro || ''} ${cnpjData.numero || ''}\n`;
+      csvContent += `CNPJ,Nome,${cnpjData.nome || 'N/A'}\n`;
+      csvContent += `CNPJ,Nome Fantasia,${cnpjData.fantasia || 'N/A'}\n`;
+      csvContent += `CNPJ,CNPJ,${cnpjData.cnpj || 'N/A'}\n`;
+      csvContent += `CNPJ,Situação,${cnpjData.situacao || 'N/A'}\n`;
+      csvContent += `CNPJ,Porte,${cnpjData.porte || 'N/A'}\n`;
+      csvContent += `CNPJ,Endereço,${cnpjData.logradouro || ''} ${cnpjData.numero || ''}\n`;
       csvContent += `CNPJ,Complemento,${cnpjData.complemento || 'N/A'}\n`;
       csvContent += `CNPJ,Bairro,${cnpjData.bairro || 'N/A'}\n`;
       csvContent += `CNPJ,Cidade,${cnpjData.municipio || 'N/A'}\n`;
       csvContent += `CNPJ,Estado,${cnpjData.uf || 'N/A'}\n`;
       csvContent += `CNPJ,CEP,${cnpjData.cep || 'N/A'}\n`;
-      csvContent += `CNPJ,Telefone 1,${cnpjData.ddd_telefone_1 ? cnpjData.ddd_telefone_1 : 'N/A '}\n`;
-      csvContent += `CNPJ,Telefone 2,${cnpjData.ddd_telefone_2 ? cnpjData.ddd_telefone_2 : 'N/A '}\n`;
-      csvContent += `CNPJ,Início das Atividades,${cnpjData.data_inicio_atividade || 'N/A'}\n`;
-      csvContent += `CNPJ,Atividade Principal,${cnpjData.cnae_fiscal_descricao || 'N/A'}\n`;
+      csvContent += `CNPJ,Telefone,${cnpjData.telefone || 'N/A'}\n`;
+      csvContent += `CNPJ,E-mail,${cnpjData.email || 'N/A'}\n`;
+      csvContent += `CNPJ,Data de Abertura,${cnpjData.abertura || 'N/A'}\n`;
+      csvContent += `CNPJ,Capital Social,R$ ${parseFloat(cnpjData.capital_social || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
       csvContent += `CNPJ,Natureza Jurídica,${cnpjData.natureza_juridica || 'N/A'}\n`;
-      csvContent += `CNPJ,Capital Social,${cnpjData.capital_social ? `R$ ${cnpjData.capital_social.toLocaleString('pt-BR')}` : 'N/A'}\n`;
 
-      // Adicionar sócios
+      // Atividade Principal
+      if (cnpjData.atividade_principal && cnpjData.atividade_principal.length > 0) {
+        csvContent += `CNPJ,Atividade Principal,${cnpjData.atividade_principal[0].code} - ${cnpjData.atividade_principal[0].text}\n`;
+      }
+
+      // Atividades Secundárias
+      if (cnpjData.atividades_secundarias && cnpjData.atividades_secundarias.length > 0) {
+        cnpjData.atividades_secundarias.forEach((atividade, index) => {
+          csvContent += `CNPJ,Atividade Secundária ${index + 1},${atividade.code} - ${atividade.text}\n`;
+        });
+      }
+
+      // Sócios
       if (cnpjData.qsa && cnpjData.qsa.length > 0) {
-        cnpjData.qsa.forEach((partner, index) => {
-          csvContent += `SOCIO_${index + 1},Nome,${partner.nome_socio || 'N/A'}\n`;
-          csvContent += `SOCIO_${index + 1},Cargo,${partner.qualificacao_socio || 'N/A'}\n`;
-          csvContent += `SOCIO_${index + 1},Desde,${partner.data_entrada_sociedade || 'N/A'}\n`;
+        cnpjData.qsa.forEach((socio, index) => {
+          csvContent += `SOCIO_${index + 1},Nome,${socio.nome || 'N/A'}\n`;
+          csvContent += `SOCIO_${index + 1},Qualificação,${socio.qual || 'N/A'}\n`;
         });
       }
     }
@@ -111,16 +136,11 @@ export default function DomainProspector() {
     return dateStr;
   };
 
-  const formatCnpj = (cnpj) => {
-    if (!cnpj) return 'N/A';
-    return `${cnpj.slice(0, 2)}.${cnpj.slice(2, 5)}.${cnpj.slice(5, 8)}/${cnpj.slice(8, 12)}-${cnpj.slice(12)}`;
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
+          <div className="flex justify-center mb-6">
             <div>
               <Image
                 className="rounded-full"
@@ -131,7 +151,6 @@ export default function DomainProspector() {
               />
             </div>
           </div>
-
           <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Prospector de Domínios</h1>
           <p className="text-lg text-gray-600">
             Consulte informações WHOIS e dados de CNPJ para domínios brasileiros
@@ -270,7 +289,7 @@ export default function DomainProspector() {
                         Razão Social
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.razao_social || 'N/A'}
+                        {cnpjData.nome || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -278,7 +297,7 @@ export default function DomainProspector() {
                         Nome Fantasia
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.nome_fantasia || 'N/A'}
+                        {cnpjData.fantasia || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -286,15 +305,23 @@ export default function DomainProspector() {
                         CNPJ
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {formatCnpj(cnpjData.cnpj) || 'N/A'}
+                        {cnpjData.cnpj || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500">
-                        Situação Cadastral
+                        Situação
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.descricao_situacao_cadastral || 'N/A'}
+                        {cnpjData.situacao || 'N/A'}
+                      </dd>
+                    </div>
+                    <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">
+                        Porte
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {cnpjData.porte || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -303,7 +330,7 @@ export default function DomainProspector() {
                         Endereço
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {`${cnpjData.descricao_tipo_de_logradouro || ''} ${cnpjData.logradouro || ''} ${cnpjData.numero || ''}`.trim()}
+                        {`${cnpjData.logradouro || ''} ${cnpjData.numero || ''}`.trim()}
                         {cnpjData.complemento && `, ${cnpjData.complemento}`}
                       </dd>
                     </div>
@@ -334,28 +361,28 @@ export default function DomainProspector() {
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
                         <FiPhone className="mr-2" />
-                        Telefone 1
+                        Telefone
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.ddd_telefone_1 ? cnpjData.ddd_telefone_1 : 'N/A '}
+                        {cnpjData.telefone || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
-                        <FiPhone className="mr-2" />
-                        Telefone 2
+                        <FiMail className="mr-2" />
+                        E-mail
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.ddd_telefone_2 ? cnpjData.ddd_telefone_2 : 'N/A'}
+                        {cnpjData.email || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
                         <FiCalendar className="mr-2" />
-                        Início das Atividades
+                        Data de Abertura
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.data_inicio_atividade || 'N/A'}
+                        {cnpjData.abertura || 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -364,15 +391,7 @@ export default function DomainProspector() {
                         Capital Social
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.capital_social ? `R$ ${cnpjData.capital_social.toLocaleString('pt-BR')}` : 'N/A'}
-                      </dd>
-                    </div>
-                    <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Atividade Principal
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.cnae_fiscal_descricao || 'N/A'}
+                        {cnpjData.capital_social ? `R$ ${parseFloat(cnpjData.capital_social).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -384,7 +403,36 @@ export default function DomainProspector() {
                       </dd>
                     </div>
 
-                    {/* Seção de Sócios */}
+                    {/* Atividade Principal */}
+                    {cnpjData.atividade_principal && cnpjData.atividade_principal.length > 0 && (
+                      <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500 flex items-center">
+                          <FiActivity className="mr-2" />
+                          Atividade Principal
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {`${cnpjData.atividade_principal[0].code} - ${cnpjData.atividade_principal[0].text}`}
+                        </dd>
+                      </div>
+                    )}
+
+                    {/* Atividades Secundárias */}
+                    {cnpjData.atividades_secundarias && cnpjData.atividades_secundarias.length > 0 && (
+                      <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500">
+                          Atividades Secundárias
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          <ul className="list-disc pl-5">
+                            {cnpjData.atividades_secundarias.map((atividade, index) => (
+                              <li key={index}>{`${atividade.code} - ${atividade.text}`}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+
+                    {/* Sócios */}
                     {cnpjData.qsa && cnpjData.qsa.length > 0 && (
                       <>
                         <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 bg-gray-50">
@@ -394,15 +442,14 @@ export default function DomainProspector() {
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2"></dd>
                         </div>
-                        {cnpjData.qsa.map((partner, index) => (
+                        {cnpjData.qsa.map((socio, index) => (
                           <div key={index} className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500">
                               Sócio {index + 1}
                             </dt>
                             <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                              <div className="mb-1"><strong>Nome:</strong> {partner.nome_socio || 'N/A'}</div>
-                              <div className="mb-1"><strong>Cargo:</strong> {partner.qualificacao_socio || 'N/A'}</div>
-                              <div><strong>Desde:</strong> {partner.data_entrada_sociedade || 'N/A'}</div>
+                              <div className="mb-1"><strong>Nome:</strong> {socio.nome || 'N/A'}</div>
+                              <div><strong>Qualificação:</strong> {socio.qual || 'N/A'}</div>
                             </dd>
                           </div>
                         ))}
