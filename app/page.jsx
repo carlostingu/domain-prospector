@@ -74,7 +74,8 @@ export default function DomainProspector() {
       csvContent += `CNPJ,Cidade,${cnpjData.municipio || 'N/A'}\n`;
       csvContent += `CNPJ,Estado,${cnpjData.uf || 'N/A'}\n`;
       csvContent += `CNPJ,CEP,${cnpjData.cep || 'N/A'}\n`;
-      csvContent += `CNPJ,Telefone,${cnpjData.ddd_telefone_1 ? `(${cnpjData.ddd_telefone_1})` : ''} ${cnpjData.telefone || 'N/A'}\n`;
+      csvContent += `CNPJ,Telefone 1,${cnpjData.ddd_telefone_1 ? cnpjData.ddd_telefone_1 : 'N/A '}\n`;
+      csvContent += `CNPJ,Telefone 2,${cnpjData.ddd_telefone_2 ? cnpjData.ddd_telefone_2 : 'N/A '}\n`;
       csvContent += `CNPJ,Início das Atividades,${cnpjData.data_inicio_atividade || 'N/A'}\n`;
       csvContent += `CNPJ,Atividade Principal,${cnpjData.cnae_fiscal_descricao || 'N/A'}\n`;
       csvContent += `CNPJ,Natureza Jurídica,${cnpjData.natureza_juridica || 'N/A'}\n`;
@@ -333,11 +334,19 @@ export default function DomainProspector() {
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
                         <FiPhone className="mr-2" />
-                        Telefones
+                        Telefone 1
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.ddd_telefone_1 ? `(${cnpjData.ddd_telefone_1}) ` : 'N/A'}
-                        {cnpjData.ddd_telefone_2 ? `(${cnpjData.ddd_telefone_2})` : 'N/A'}
+                        {cnpjData.ddd_telefone_1 ? cnpjData.ddd_telefone_1 : 'N/A '}
+                      </dd>
+                    </div>
+                    <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500 flex items-center">
+                        <FiPhone className="mr-2" />
+                        Telefone 2
+                      </dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {cnpjData.ddd_telefone_2 ? cnpjData.ddd_telefone_2 : 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
