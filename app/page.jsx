@@ -1,21 +1,7 @@
 'use client';
 import { useState } from 'react';
 import axios from 'axios';
-import {
-  FiSearch,
-  FiDownload,
-  FiGlobe,
-  FiUser,
-  FiMail,
-  FiPhone,
-  FiHome,
-  FiMapPin,
-  FiAlertCircle,
-  FiLoader,
-  FiUsers,
-  FiDollarSign,
-  FiCalendar
-} from 'react-icons/fi';
+import { FiSearch, FiDownload, FiGlobe, FiUser, FiMail, FiPhone, FiHome, FiMapPin, FiAlertCircle, FiLoader, FiUsers, FiDollarSign, FiCalendar } from 'react-icons/fi';
 import Image from 'next/image';
 
 export default function DomainProspector() {
