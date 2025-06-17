@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Image from 'next/image';
 import {
   FiSearch,
   FiDownload,
@@ -16,7 +17,6 @@ import {
   FiCalendar,
   FiActivity
 } from 'react-icons/fi';
-import Image from 'next/image';
 
 export default function DomainProspector() {
   const [domain, setDomain] = useState('');
@@ -47,7 +47,7 @@ export default function DomainProspector() {
         try {
           const cnpjResponse = await fetch(`/api/cnpj?cnpj=${whoisResult.ownerid}`);
           const cnpjResult = await cnpjResponse.json();
-          setCnpjData(cnpjResult);
+          if (cnpjResult.status === 'OK') setCnpjData(cnpjResult);
         } catch (cnpjError) {
           console.log('Falha ao buscar CNPJ:', cnpjError);
         }
