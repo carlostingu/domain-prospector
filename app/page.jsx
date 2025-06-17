@@ -333,10 +333,11 @@ export default function DomainProspector() {
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
                         <FiPhone className="mr-2" />
-                        Telefone
+                        Telefones
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {cnpjData.ddd_telefone_1 ? `(${cnpjData.ddd_telefone_1}) ` : ''}{cnpjData.telefone || 'N/A'}
+                        {cnpjData.ddd_telefone_1 ? `(${cnpjData.ddd_telefone_1}) ` : 'N/A'}
+                        {cnpjData.ddd_telefone_2 ? `(${cnpjData.ddd_telefone_2})` : 'N/A'}
                       </dd>
                     </div>
                     <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
