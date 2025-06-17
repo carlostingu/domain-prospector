@@ -16,6 +16,7 @@ import {
   FiDollarSign,
   FiCalendar
 } from 'react-icons/fi';
+import Image from 'next/image';
 
 export default function DomainProspector() {
   const [domain, setDomain] = useState('');
@@ -132,6 +133,18 @@ export default function DomainProspector() {
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-8">
+          <div className="flex justify-center mb-4">
+            <div>
+              <Image
+                className="rounded-full"
+                src={"/images/logo.png"}
+                width={200}
+                height={200}
+                alt="Logo"
+              />
+            </div>
+          </div>
+
           <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Prospector de Domínios</h1>
           <p className="text-lg text-gray-600">
             Consulte informações WHOIS e dados de CNPJ para domínios brasileiros
