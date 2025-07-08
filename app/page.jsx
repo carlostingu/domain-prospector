@@ -1,4 +1,5 @@
 'use client';
+
 import { useState } from 'react';
 import Image from 'next/image';
 import {
@@ -54,7 +55,6 @@ export default function DomainProspector() {
       }
     } catch (err) {
       setError('Falha ao buscar dados. Por favor, tente novamente.');
-      console.error(err);
     } finally {
       setLoading(false);
     }
