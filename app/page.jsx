@@ -49,9 +49,7 @@ export default function DomainProspector() {
           const cnpjResponse = await fetch(`/api/cnpj?cnpj=${whoisResult.ownerid}`);
           const cnpjResult = await cnpjResponse.json();
           if (cnpjResult.status === 'OK') setCnpjData(cnpjResult);
-        } catch (cnpjError) {
-          console.log('Falha ao buscar CNPJ:', cnpjError);
-        }
+        } catch (cnpjError) { }
       }
     } catch (err) {
       setError('Falha ao buscar dados. Por favor, tente novamente.');
